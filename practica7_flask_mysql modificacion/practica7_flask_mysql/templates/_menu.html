@@ -1,0 +1,4 @@
+<nav class="menu">
+  <a href="{{ url_for('listar_usuarios') }}" {% if request.endpoint in ('listar_usuarios',) %}class="activo"{% endif %}>Usuarios</a>
+  <a href="{{ url_for('ver_auditoria') }}" {% if request.endpoint == 'ver_auditoria' %}class="activo"{% endif %}>Auditoría</a>
+</nav>

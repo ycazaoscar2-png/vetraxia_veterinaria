@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auditoría · VETRAXIA + Práctica 7</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+    h1 { font-size: 1.4rem; }
+    .menu { display: flex; gap: 1rem; margin-bottom: 1rem; }
+    .menu a { color: #1f4e9c; text-decoration: none; padding-bottom: .2rem; }
+    .menu a.activo { font-weight: 600; border-bottom: 2px solid #1f4e9c; }
+    .resumen { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0; }
+    .tarjeta { border: 1px solid #cbd2d9; border-radius: 6px; padding: .5rem 1rem; }
+    .tarjeta b { display: block; font-size: 1.3rem; }
+    form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+    select, button { padding: .45rem .6rem; }
+    .tabla { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { border: 1px solid #cbd2d9; padding: .4rem .55rem; text-align: left; white-space: nowrap; }
+    td.detalle { white-space: normal; min-width: 220px; }
+    th { background: #e4e7eb; }
+    .tag { padding: .1rem .45rem; border-radius: 4px; font-size: .8rem; background: #e4e7eb; }
+    .VETRAXIA { background: #d6e8ff; } .PRACTICA7 { background: #d9f2e1; }
+    .alerta { color: #b42318; font-weight: 600; }
+  </style>
+</head>
+<body>
+  {% include '_menu.html' %}
+  <h1>Auditoría de VETRAXIA y de la Práctica 7</h1>
+  <p>Cada evento guardado en MySQL con SQLAlchemy: quién, qué, cuándo y desde dónde. Nunca se guardan claves.</p>
+
+  <div class="resumen">
+    {% for nombre, total in resumen.items() %}
+      <div class="tarjeta"><b>{{ total }}</b>{{ nombre }}</div>
+    {% else %}
+      <div class="tarjeta">Todavía no hay eventos.</div>
+    {% endfor %}
+  </div>
+
+  <form method="get" action="{{ url_for('ver_auditoria') }}">
+    <select name="origen">
+      <option value="">Todos los orígenes</option>
+      {% for o in ('VETRAXIA', 'PRACTICA7') %}<option value="{{ o }}" {% if o == origen %}selected{% endif %}>{{ o }}</option>{% endfor %}
+    </select>
+    <select name="accion">
+      <option value="">Todas las acciones</option>
+      {% for a in acciones %}<option value="{{ a }}" {% if a == accion %}selected{% endif %}>{{ a }}</option>{% endfor %}
+    </select>
+    <button type="submit">Filtrar</button>
+  </form>
+
+  <div class="tabla">
+    <table>
+      <thead><tr><th>ID</th><th>Fecha</th><th>Origen</th><th>Acción</th><th>Usuario</th><th>Rol</th><th>Detalle</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for e in eventos %}
+        <tr>
+          <td>{{ e.id }}</td>
+          <td>{{ e.fecha.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td><span class="tag {{ e.origen }}">{{ e.origen }}</span></td>
+          <td {% if e.accion in ('LOGIN_FALLIDO', 'RECUPERACION_FALLIDA', 'CLAVE_CAMBIADA') %}class="alerta"{% endif %}>{{ e.accion }}</td>
+          <td>{{ e.usuario_email or (('#' ~ e.usuario_id) if e.usuario_id else '—') }}</td>
+          <td>{{ e.rol or '—' }}</td>
+          <td class="detalle">{{ e.detalle or '—' }}</td>
+          <td>{{ e.ip or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8">No hay eventos con ese filtro.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
